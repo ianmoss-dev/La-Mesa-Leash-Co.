@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eef's Dog Walking 🐾</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #e8f4e8; }
+    .wapp { min-height: 100vh; background: linear-gradient(160deg, #f4f0e8 0%, #e8f4e8 100%); font-family: 'Quicksand', sans-serif; }
+    .whead {
+      background: linear-gradient(135deg, #2d6a4f 0%, #40916c 100%);
+      color: #fff; text-align: center; padding: 22px 20px 18px;
+      position: relative; overflow: hidden;
+    }
+    .whead::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.08) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 20%, rgba(255,255,255,0.06) 0%, transparent 40%);
+    }
+    .whead h1 { font-family: 'Fredoka One', cursive; font-size: 2.2rem; text-shadow: 2px 3px 0 #1b4332; position: relative; }
+    .whead p { font-size: 0.9rem; opacity: 0.88; margin-top: 4px; position: relative; }
+    .wcard {
+      background: #fff; border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(45,106,79,0.12);
+      padding: 26px 22px; max-width: 480px;
+      margin: 24px auto; border: 2px solid #d4edda;
+    }
+    .wcard h2 { font-family: 'Fredoka One', cursive; font-size: 1.6rem; color: #2d6a4f; margin-bottom: 16px; text-align: center; }
+    .svc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .svc-card {
+      border: 2.5px solid #d4edda; border-radius: 14px;
+      padding: 16px 12px; text-align: center; cursor: pointer;
+      transition: all 0.15s; background: #f9fdf9;
+    }
+    .svc-card:hover { border-color: #40916c; transform: translateY(-2px); }
+    .svc-card.selected { border-color: #2d6a4f; background: #e8f5e9; box-shadow: 0 4px 12px rgba(45,106,79,0.18); }
+    .svc-card.display-only { cursor: default; }
+    .svc-card.display-only:hover { transform: none; border-color: #d4edda; }
+    .svc-card .emoji { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+    .svc-card .sname { font-weight: 700; color: #1b4332; font-size: 0.95rem; }
+    .svc-card .sprice { color: #2d6a4f; font-weight: 700; font-size: 1.1rem; margin-top: 2px; }
+    .svc-card .sdesc { font-size: 0.78rem; color: #6b8f71; margin-top: 3px; }
+    label { display: block; font-weight: 700; color: #1b4332; margin-bottom: 4px; font-size: 0.88rem; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px;
+      border: 2px solid #c8e6c9; border-radius: 10px;
+      font-family: 'Quicksand', sans-serif; font-size: 0.93rem;
+      color: #1b4332; background: #f9fdf9; margin-bottom: 13px; outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #40916c; }
+    .wbtn {
+      background: linear-gradient(135deg, #2d6a4f, #40916c);
+      color: #fff; border: none; border-radius: 12px;
+      padding: 13px 28px; font-family: 'Fredoka One', cursive;
+      font-size: 1.2rem; cursor: pointer; width: 100%;
+      box-shadow: 0 4px 14px rgba(45,106,79,0.3);
+      transition: transform 0.1s, box-shadow 0.1s;
+      display: block; margin-bottom: 0;
+    }
+    .wbtn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(45,106,79,0.35); }
+    .wbtn:active { transform: translateY(0); }
+    .wbtn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .wbtn-outline { background: transparent; color: #2d6a4f; border: 2px solid #2d6a4f; box-shadow: none; margin-top: 10px; }
+    .wbtn-outline:hover { background: #f0faf0; transform: none; box-shadow: none; }
+    .wbtn-sm { padding: 7px 14px; font-size: 0.92rem; width: auto; }
+    .total-box {
+      background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+      border: 2px solid #a5d6a7; border-radius: 14px;
+      padding: 16px 18px; margin: 0 0 16px; text-align: center;
+    }
+    .total-box .tlabel { font-size: 0.85rem; color: #4a7c59; font-weight: 600; }
+    .total-box .tamount { font-family: 'Fredoka One', cursive; font-size: 2.2rem; color: #2d6a4f; }
+    .photo-zone {
+      border: 2.5px dashed #a5d6a7; border-radius: 14px;
+      padding: 20px; text-align: center; cursor: pointer;
+      margin-bottom: 14px; background: #f9fdf9; transition: all 0.2s;
+    }
+    .photo-zone:hover { border-color: #40916c; background: #f0faf0; }
+    .photo-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
+    .booking-card { border: 2px solid #c8e6c9; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; background: #f9fdf9; }
+    .booking-card .bname { font-weight: 700; font-size: 1rem; color: #1b4332; }
+    .booking-card .bdetail { font-size: 0.85rem; color: #4a7c59; margin-top: 3px; }
+    .status-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; margin-left: 8px; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-confirmed { background: #d4edda; color: #155724; }
+    .status-declined { background: #f8d7da; color: #721c24; }
+    .confirm-btns { display: flex; gap: 8px; margin-top: 10px; }
+    .wbtn-confirm { background: #2d6a4f; color: #fff; border: none; border-radius: 8px; padding: 7px 14px; cursor: pointer; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.85rem; }
+    .wbtn-decline { background: #c0392b; color: #fff; border: none; border-radius: 8px; padding: 7px 14px; cursor: pointer; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.85rem; }
+    .wbtn-undo { background: #7a7a7a; color: #fff; border: none; border-radius: 8px; padding: 7px 14px; cursor: pointer; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.85rem; }
+    .msg-green { background: #e8f5e9; border: 2px dashed #40916c; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: #1b4332; margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
+    .copy-btn-g { background: #2d6a4f; color: #fff; border: none; border-radius: 6px; padding: 5px 10px; font-size: 0.8rem; cursor: pointer; margin-top: 6px; font-family: 'Quicksand', sans-serif; }
+    .admin-link { text-align: center; margin-top: 10px; font-size: 0.8rem; color: #4a7c59; cursor: pointer; text-decoration: underline; }
+    .alert-g { background: #e8f5e9; border: 2px solid #40916c; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.88rem; color: #1b4332; }
+    .divider { border: none; border-top: 2px dashed #c8e6c9; margin: 16px 0; }
+    .err { color: #c0392b; font-size: 0.8rem; margin-top: -10px; margin-bottom: 8px; }
+    .settings-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .settings-row input { margin-bottom: 0; flex: 1; }
+    .tab-row { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; padding: 9px; border: 2px solid #c8e6c9; border-radius: 10px; background: #f9fdf9; cursor: pointer; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.88rem; color: #4a7c59; transition: all 0.15s; }
+    .tab-btn.active { border-color: #2d6a4f; background: #e8f5e9; color: #1b4332; }
+    .empty-state { text-align: center; color: #a5c4aa; padding: 24px 0; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const SERVICES = [
+  { id: "walk30", label: "30-Min Walk", price: 10, emoji: "🦮", desc: "A brisk neighborhood walk" },
+  { id: "walk60", label: "60-Min Walk", price: 15, emoji: "🐕", desc: "A long adventure walk" },
+  { id: "dropin", label: "Drop-In Visit", price: 10, emoji: "🏠", desc: "Check-in, play & cuddles" },
+  { id: "cat",    label: "Cat Visit",    price: 10, emoji: "🐱", desc: "Feeding, play & love" },
+];
+
+const ADMIN_PWD = "eef2024";
+const DB_KEY = "dog_bookings_v1";
+const SHEETS_KEY = "dog_sheets_url_v1";
+
+function getStorage(key) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch { return null; }
+}
+function setStorage(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+export default function App() {
+  const [screen, setScreen] = useState("home");
+  const [bookings, setBookings] = useState(() => getStorage(DB_KEY) || []);
+  const [selectedSvc, setSelectedSvc] = useState(null);
+  const [photo, setPhoto] = useState(null);
+  const [form, setForm] = useState({ name:"", petName:"", address:"", phone:"", venmo:"", date:"", time:"", notes:"" });
+  const [errors, setErrors] = useState({});
+  const [pwd, setPwd] = useState("");
+  const [pwdErr, setPwdErr] = useState(false);
+  const [copied, setCopied] = useState(null);
+  const [sheetsUrl, setSheetsUrl] = useState(() => localStorage.getItem(SHEETS_KEY) || "");
+  const [sheetsInput, setSheetsInput] = useState(() => localStorage.getItem(SHEETS_KEY) || "");
+  const [loading, setLoading] = useState(false);
+  const [adminTab, setAdminTab] = useState("pending");
+
+  function saveBookings(updated) { setBookings(updated); setStorage(DB_KEY, updated); }
+
+  function handlePhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => setPhoto(ev.target.result);
+    reader.readAsDataURL(file);
+  }
+
+  function validate() {
+    const e = {};
+    if (!selectedSvc) e.svc = "Please select a service";
+    if (!form.name.trim()) e.name = "Required";
+    if (!form.petName.trim()) e.petName = "Required";
+    if (!form.address.trim()) e.address = "Required";
+    if (!form.phone.trim()) e.phone = "Required";
+    if (!form.venmo.trim()) e.venmo = "Required";
+    if (!form.date) e.date = "Required";
+    if (!form.time.trim()) e.time = "Required";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  async function submitBooking(ev) {
+    ev.preventDefault();
+    if (!validate()) return;
+    setLoading(true);
+    const svc = SERVICES.find(s => s.id === selectedSvc);
+    const booking = {
+      ...form, id: Date.now(),
+      service: svc.label, serviceId: selectedSvc, price: svc.price,
+      photo: photo || null, status: "pending", at: new Date().toISOString()
+    };
+    const updated = [...bookings, booking];
+    saveBookings(updated);
+    if (sheetsUrl) {
+      try {
+        const payload = { action:"dog", ...booking, photo: photo ? "[photo attached]" : "none" };
+        await fetch(sheetsUrl, { method:"POST", body: JSON.stringify(payload), mode:"no-cors" });
+      } catch {}
+    }
+    setLoading(false);
+    setScreen("success");
+    setForm({ name:"", petName:"", address:"", phone:"", venmo:"", date:"", time:"", notes:"" });
+    setSelectedSvc(null); setPhoto(null);
+  }
+
+  function updateStatus(id, status) {
+    const updated = bookings.map(b => b.id === id ? {...b, status} : b);
+    saveBookings(updated);
+  }
+
+  function deleteBooking(id) {
+    if (!confirm("Remove this booking?")) return;
+    saveBookings(bookings.filter(b => b.id !== id));
+  }
+
+  function saveSheets() {
+    localStorage.setItem(SHEETS_KEY, sheetsInput);
+    setSheetsUrl(sheetsInput);
+    alert("✅ Google Sheets URL saved!");
+  }
+
+  function exportCSV() {
+    const rows = [["Name","Pet","Service","Price","Date","Time","Address","Phone","Venmo","Notes","Status","Submitted"]];
+    bookings.forEach(b => rows.push([b.name,b.petName,b.service,b.price,b.date,b.time,b.address,b.phone,b.venmo,b.notes||"",b.status,b.at]));
+    const csv = rows.map(r => r.map(c => `"${(c||"").toString().replace(/"/g,'""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+    a.download = `dog-bookings-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  }
+
+  function getConfirmText(b) {
+    return `Hey ${b.name}! 🐾 Your booking has been confirmed! I'll see ${b.petName} on ${b.date} at ${b.time} for a ${b.service}. Total owed: $${b.price} — please send to Venmo @eef. See you then! 🐶`;
+  }
+
+  function getDeclineText(b) {
+    return `Hey ${b.name}, unfortunately I'm not available on ${b.date} at ${b.time} for ${b.petName}'s ${b.service}. I'm so sorry! Feel free to submit another request and I'll do my best to make it work. 🐾`;
+  }
+
+  function copy(text, id) {
+    navigator.clipboard.writeText(text).catch(() => {});
+    setCopied(id);
+    setTimeout(() => setCopied(null), 2500);
+  }
+
+  const pending = bookings.filter(b => b.status === "pending");
+  const confirmed = bookings.filter(b => b.status === "confirmed");
+  const declined = bookings.filter(b => b.status === "declined");
+
+  const tabBookings = adminTab === "pending" ? pending : adminTab === "confirmed" ? confirmed : declined;
+
+  return (
+    <div className="wapp">
+      <div className="whead">
+        <h1>🐾 Eef's Dog Walking</h1>
+        <p>Professional pet care for La Mesa families</p>
+      </div>
+
+      {screen === "home" && (
+        <div className="wcard" style={{position:"relative"}}>
+          <h2>Our Services</h2>
+          <div className="svc-grid">
+            {SERVICES.map(s => (
+              <div key={s.id} className="svc-card display-only">
+                <span className="emoji">{s.emoji}</span>
+                <div className="sname">{s.label}</div>
+                <div className="sprice">${s.price}</div>
+                <div className="sdesc">{s.desc}</div>
+              </div>
+            ))}
+          </div>
+          <button className="wbtn" onClick={() => setScreen("book")}>📅 Book Now</button>
+          <p className="admin-link" onClick={() => setScreen("adminLogin")}>🔐 Admin access</p>
+        </div>
+      )}
+
+      {screen === "book" && (
+        <div className="wcard">
+          <h2>📅 Book a Visit</h2>
+          <form onSubmit={submitBooking}>
+            <label style={{marginBottom:8}}>Select a Service</label>
+            <div className="svc-grid" style={{marginBottom: errors.svc ? 4 : 18}}>
+              {SERVICES.map(s => (
+                <div key={s.id} className={`svc-card ${selectedSvc===s.id?"selected":""}`} onClick={() => setSelectedSvc(s.id)}>
+                  <span className="emoji">{s.emoji}</span>
+                  <div className="sname">{s.label}</div>
+                  <div className="sprice">${s.price}</div>
+                </div>
+              ))}
+            </div>
+            {errors.svc && <div className="err" style={{marginBottom:12}}>{errors.svc}</div>}
+
+            {selectedSvc && (
+              <div className="total-box">
+                <div className="tlabel">Total for this visit</div>
+                <div className="tamount">${SERVICES.find(s=>s.id===selectedSvc)?.price}</div>
+                <div style={{fontSize:"0.8rem", color:"#6b8f71", marginTop:4}}>Payment via Venmo after confirmation</div>
+              </div>
+            )}
+
+            <div className="photo-zone" onClick={() => document.getElementById("photoInput").click()}>
+              <input id="photoInput" type="file" accept="image/*" style={{display:"none"}} onChange={handlePhoto} />
+              {photo ? (
+                <><img src={photo} className="photo-preview" alt="pet" /><div style={{fontSize:"0.85rem",color:"#4a7c59"}}>Tap to change photo</div></>
+              ) : (
+                <><div style={{fontSize:"2rem"}}>📸</div><div style={{fontWeight:700,color:"#4a7c59",marginTop:6}}>Add a photo of your pet</div><div style={{fontSize:"0.82rem",color:"#88aa88",marginTop:4}}>Optional but always appreciated!</div></>
+              )}
+            </div>
+
+            <label>Your Name</label>
+            <input value={form.name} onChange={e => setForm({...form, name:e.target.value})} placeholder="First & Last Name" />
+            {errors.name && <div className="err">{errors.name}</div>}
+
+            <label>Pet's Name</label>
+            <input value={form.petName} onChange={e => setForm({...form, petName:e.target.value})} placeholder="Buddy, Whiskers, etc." />
+            {errors.petName && <div className="err">{errors.petName}</div>}
+
+            <label>Your Address (La Mesa)</label>
+            <input value={form.address} onChange={e => setForm({...form, address:e.target.value})} placeholder="123 Main St, La Mesa, CA" />
+            {errors.address && <div className="err">{errors.address}</div>}
+
+            <label>Preferred Date</label>
+            <input type="date" value={form.date} onChange={e => setForm({...form, date:e.target.value})} min={new Date().toISOString().split("T")[0]} />
+            {errors.date && <div className="err">{errors.date}</div>}
+
+            <label>Preferred Time</label>
+            <input value={form.time} onChange={e => setForm({...form, time:e.target.value})} placeholder="e.g. 9:00 AM or 2:30 PM" />
+            {errors.time && <div className="err">{errors.time}</div>}
+
+            <label>Cell Phone</label>
+            <input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} placeholder="(619) 555-0000" type="tel" />
+            {errors.phone && <div className="err">{errors.phone}</div>}
+
+            <label>Venmo Handle</label>
+            <input value={form.venmo} onChange={e => setForm({...form, venmo:e.target.value})} placeholder="@yourvenmo" />
+            {errors.venmo && <div className="err">{errors.venmo}</div>}
+
+            <label>Notes (optional)</label>
+            <textarea value={form.notes} onChange={e => setForm({...form, notes:e.target.value})} rows={2} placeholder="Gate code, special instructions, leash location..." style={{marginBottom:14}} />
+
+            <div className="alert-g">🤝 All bookings require confirmation — you'll get a text once I approve your request!</div>
+
+            <button className="wbtn" type="submit" disabled={loading} style={{marginBottom:10}}>
+              {loading ? "Submitting..." : "🐾 Request Booking"}
+            </button>
+            <button type="button" className="wbtn wbtn-outline" onClick={() => setScreen("home")}>← Back</button>
+          </form>
+        </div>
+      )}
+
+      {screen === "success" && (
+        <div className="wcard" style={{textAlign:"center"}}>
+          <div style={{fontSize:"4rem", marginBottom:10}}>🐾</div>
+          <h2>Request Received!</h2>
+          <p style={{color:"#4a7c59", marginBottom:20, lineHeight:1.6}}>
+            Your booking request has been sent! You'll receive a text confirmation soon. We can't wait to meet your furry family member! 🐶🐱
+          </p>
+          <button className="wbtn" onClick={() => setScreen("home")}>← Back to Home</button>
+        </div>
+      )}
+
+      {screen === "adminLogin" && (
+        <div className="wcard" style={{textAlign:"center"}}>
+          <h2>🔐 Admin Login</h2>
+          <input type="password" value={pwd}
+            onChange={e => { setPwd(e.target.value); setPwdErr(false); }}
+            placeholder="Enter password"
+            onKeyDown={e => { if(e.key==="Enter"){if(pwd===ADMIN_PWD){setScreen("admin");setPwd("");}else setPwdErr(true);}}}
+          />
+          {pwdErr && <div style={{color:"#c0392b",fontSize:"0.88rem",marginBottom:10}}>Wrong password.</div>}
+          <button className="wbtn" style={{marginBottom:10}} onClick={() => { if(pwd===ADMIN_PWD){setScreen("admin");setPwd("");}else setPwdErr(true); }}>Enter</button>
+          <button className="wbtn wbtn-outline" onClick={() => setScreen("home")}>← Back</button>
+        </div>
+      )}
+
+      {screen === "admin" && (
+        <div style={{maxWidth:540, margin:"0 auto", padding:"0 12px 40px"}}>
+          <div className="wcard">
+            <h2>🛠 Admin Dashboard</h2>
+            <div style={{display:"flex", justifyContent:"space-between", fontSize:"0.88rem", color:"#4a7c59", marginBottom:12}}>
+              <span>⏳ <strong>{pending.length}</strong> pending</span>
+              <span>✅ <strong>{confirmed.length}</strong> confirmed</span>
+              <span>❌ <strong>{declined.length}</strong> declined</span>
+            </div>
+            <div style={{display:"flex", gap:8, marginBottom:14}}>
+              <button className="wbtn wbtn-sm wbtn-outline" onClick={exportCSV}>📥 Export CSV</button>
+            </div>
+            <hr className="divider"/>
+            <div style={{fontWeight:700, color:"#1b4332", marginBottom:8, fontSize:"0.9rem"}}>⚙️ Google Sheets Sync (optional)</div>
+            <div className="settings-row">
+              <input value={sheetsInput} onChange={e => setSheetsInput(e.target.value)} placeholder="Paste Apps Script Web App URL..." style={{marginBottom:0}} />
+              <button className="wbtn wbtn-sm" style={{whiteSpace:"nowrap"}} onClick={saveSheets}>Save</button>
+            </div>
+            {sheetsUrl && <div style={{fontSize:"0.8rem", color:"#2d6a4f"}}>✅ Sheets sync active</div>}
+          </div>
+
+          <div className="wcard">
+            <div className="tab-row">
+              <button className={`tab-btn ${adminTab==="pending"?"active":""}`} onClick={() => setAdminTab("pending")}>⏳ Pending ({pending.length})</button>
+              <button className={`tab-btn ${adminTab==="confirmed"?"active":""}`} onClick={() => setAdminTab("confirmed")}>✅ Confirmed ({confirmed.length})</button>
+              <button className={`tab-btn ${adminTab==="declined"?"active":""}`} onClick={() => setAdminTab("declined")}>❌ Declined ({declined.length})</button>
+            </div>
+
+            {tabBookings.length === 0 ? (
+              <div className="empty-state">No {adminTab} bookings yet.</div>
+            ) : tabBookings.map(b => (
+              <div key={b.id} className="booking-card">
+                {b.photo && <img src={b.photo} style={{width:"100%",maxHeight:150,objectFit:"cover",borderRadius:8,marginBottom:8}} alt="pet" />}
+                <div className="bname">
+                  {b.petName} <span style={{fontWeight:400,color:"#4a7c59"}}>({b.name})</span>
+                  <span className={`status-badge status-${b.status}`}>{b.status}</span>
+                </div>
+                <div className="bdetail">🐾 {b.service} — <strong>${b.price}</strong></div>
+                <div className="bdetail">📅 {b.date} at {b.time}</div>
+                <div className="bdetail">📍 {b.address}</div>
+                <div className="bdetail">📞 {b.phone} | 💸 {b.venmo}</div>
+                {b.notes && <div className="bdetail">📝 {b.notes}</div>}
+
+                {b.status === "pending" && (
+                  <div className="confirm-btns">
+                    <button className="wbtn-confirm" onClick={() => updateStatus(b.id,"confirmed")}>✅ Confirm</button>
+                    <button className="wbtn-decline" onClick={() => updateStatus(b.id,"declined")}>❌ Decline</button>
+                  </div>
+                )}
+
+                {b.status === "confirmed" && (
+                  <>
+                    <div className="msg-green">{getConfirmText(b)}</div>
+                    <div style={{display:"flex", gap:8, marginTop:6}}>
+                      <button className="copy-btn-g" onClick={() => copy(getConfirmText(b), b.id)}>
+                        {copied===b.id ? "✅ Copied!" : "📋 Copy Confirmation Text"}
+                      </button>
+                      <button className="wbtn-undo" onClick={() => updateStatus(b.id,"pending")}>↩ Undo</button>
+                    </div>
+                  </>
+                )}
+
+                {b.status === "declined" && (
+                  <>
+                    <div className="msg-green" style={{background:"#fdf0f0", borderColor:"#e57373", color:"#7a1a1a"}}>{getDeclineText(b)}</div>
+                    <div style={{display:"flex", gap:8, marginTop:6}}>
+                      <button className="copy-btn-g" style={{background:"#c0392b"}} onClick={() => copy(getDeclineText(b), `d-${b.id}`)}>
+                        {copied===`d-${b.id}` ? "✅ Copied!" : "📋 Copy Decline Text"}
+                      </button>
+                      <button className="wbtn-undo" onClick={() => updateStatus(b.id,"pending")}>↩ Undo</button>
+                      <button className="wbtn-decline" onClick={() => deleteBooking(b.id)}>🗑 Remove</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div style={{textAlign:"center", padding:"0 12px"}}>
+            <button className="wbtn wbtn-outline" onClick={() => setScreen("home")}>← Back to App</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
